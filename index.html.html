@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contrôle">
+<title>Centre de contrôle</title>
+
+<style>
+:root{--bg:#07090c;--surface:#15191f;--line:#2b2f36;--text:#e8eaed;--muted:#8a8f98;--pro:#e8eaed;--ecole:#ff3b3b;--ok:#ff2d2d;--late:#ff8a5c;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{padding:20px clamp(12px,2.5vw,32px) 40px;max-width:1600px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+h1{font-size:clamp(22px,3.4vw,34px);font-weight:800;margin:0;letter-spacing:-.4px;flex:1 1 260px;line-height:1.1}
+h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0;margin-top:4px}
+h2{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 10px}
+.nav button,.add{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+.add{background:var(--text);color:var(--bg);border:0;font-weight:600}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.day{background:var(--surface);border-radius:10px;padding:10px;min-height:150px;border-top:3px solid var(--line)}
+.day.today{border-top-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+.day h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted);text-transform:capitalize}
+.day.today h3{color:var(--text)}
+.it{display:flex;align-items:flex-start;gap:6px;font-size:13px;padding:5px 6px;border-radius:6px;background:var(--bg);margin-bottom:4px;border-left:3px solid var(--muted)}
+.it.pro{border-left-color:var(--pro)}.it.ecole{border-left-color:var(--ecole)}.it.ev{border-left-color:var(--text)}
+.it .t{flex:1;min-width:0;overflow-wrap:anywhere}.it.done .t{text-decoration:line-through;color:var(--muted)}
+.it b{font-weight:600;color:var(--muted);margin-right:4px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ok);flex:none;margin:1px 0 0}
+.x{background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px;border-radius:4px;line-height:1}.x:hover{color:var(--late)}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.panel{background:var(--surface);border-radius:10px;padding:14px}
+.panel .it{background:var(--bg);font-size:14px;padding:8px 10px}
+form{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+input[type=text]{flex:1 1 150px;min-width:0}
+:focus-visible{outline:2px solid var(--ecole);outline-offset:2px}
+.late{color:var(--late)}
+.m{font-size:12px;color:var(--muted)}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--ok)}
+.pj{padding:8px 10px;background:var(--bg);border-radius:8px;margin-bottom:6px;border-left:3px solid var(--line)}
+.pj.pro{border-left-color:var(--pro)}.pj.ecole{border-left-color:var(--ecole)}
+.pj .top{display:flex;justify-content:space-between;gap:8px}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.lk{flex:1 1 140px;text-align:center;text-decoration:none;color:var(--bg);font-weight:600;border-radius:8px;padding:10px 12px;min-height:40px}
+.lk.pro{background:var(--pro)}.lk.ecole{background:var(--ecole)}
+.lk:not([href]){background:var(--line);color:var(--muted)}
+details{margin-bottom:12px}summary{cursor:pointer;color:var(--muted);font-size:13px;margin-bottom:8px}
+#radar{width:320px;height:225px;flex:none;margin-left:auto}
+.gauge{background:var(--surface);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.gauge .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gauge strong{font-size:18px;font-weight:800}
+.gauge .track{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.gauge .track i{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .4s}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',system-ui,sans-serif;font-size:16px;background:var(--bg)}
+main{position:relative;z-index:1}
+h1{font-weight:700;letter-spacing:-.4px;font-size:clamp(24px,3.4vw,34px)}
+h1 small{text-transform:none;letter-spacing:.5px;font-size:15px}
+h2{color:var(--muted);font-weight:600;letter-spacing:0;font-size:15px}
+.panel,.gauge,.day{position:relative;background:var(--surface);border:0;border-radius:20px}
+.day{border-top-width:1px;box-shadow:none}
+.day.today{box-shadow:inset 0 0 0 1.5px var(--ok)}
+.it,.pj{border-radius:12px}
+input,select{border-radius:12px}
+.add,.nav button,.lk{border-radius:999px}
+.it{font-size:15px;background:rgba(255,255,255,.04)}
+.panel .it{font-size:16px}
+.gauge strong{color:var(--text);font-weight:600;font-size:20px}
+.gauge .track{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.gauge .track i,.bar,.bar i{border-radius:999px}
+.bar i,.gauge .track i{background:var(--ok)}
+.add{background:rgba(255,45,45,.16);color:#ff6b6b;border:0;font-weight:600}
+.add:hover{filter:brightness(1.25)}
+.nav button{background:rgba(255,255,255,.08);border:0}
+.nav button:hover{color:var(--ok)}
+input,select{background:rgba(255,255,255,.06);border:0}
+input:focus,select:focus{outline:2px solid var(--ok);outline-offset:0}
+.lk{font-weight:500}
+.lk.pro{background:#000;border:1px solid #fff;color:#fff}
+.lk.ecole{background:transparent;border:1px solid var(--ecole);color:var(--ecole)}
+.lk:not([href]){border:1px dashed var(--line);color:var(--muted)}
+#toast{background:rgba(40,44,52,.92);color:var(--text);border:0;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+@media (max-width:900px){#radar{width:250px;height:176px}}
+@media (max-width:900px){.week{grid-template-columns:1fr}.day{min-height:0}.panels{grid-template-columns:1fr}}
+body.wall .panels,body.wall .nav,body.wall form,body.wall .x{display:none}
+body.wall input[type=checkbox]{pointer-events:none}
+body.wall #radar{width:400px;height:282px}
+body.wall main{max-width:1800px}
+</style>
+</head>
+<body>
+<main>
+<div class="gauge" id="gauge" aria-live="polite"></div>
+<header>
+<h1>Centre de contrôle<small id="date"></small></h1>
+<div class="nav"><button id="prev" aria-label="Semaine précédente">‹</button> <button id="now">Cette semaine</button> <button id="next" aria-label="Semaine suivante">›</button></div>
+<svg id="radar" viewBox="0 0 270 190" role="img" aria-label="Spectre de compétences"></svg>
+</header>
+<form id="f-ev"><input type="text" name="title" placeholder="Nouvel événement" required><input type="date" name="date" required aria-label="Date"><input type="time" name="time" aria-label="Heure"><button class="add">Ajouter l’événement</button></form>
+<section class="week" id="week" aria-label="Semaine"></section>
+<div class="panels">
+<section class="panel"><h2>Tâches</h2>
+<form id="f-task"><input type="text" name="title" placeholder="Nouvelle tâche" required><select name="project" id="sel" aria-label="Projet"></select><select name="skill" aria-label="Compétence"><option value="">Compétence (récompense)</option><option value="phys">Forme physique</option><option value="ment">Mental</option><option value="ecole">École</option><option value="crea">Création</option><option value="intel">Intelligence</option></select><select name="pts" aria-label="Effort"><option value="5">Léger +5</option><option value="10" selected>Moyen +10</option><option value="20">Intense +20</option></select><input type="date" name="due" aria-label="Échéance"><button class="add">Ajouter la tâche</button></form>
+<div id="tasks"></div></section>
+<section class="panel"><h2>Projets</h2>
+<div class="links"><a class="lk pro" id="lk-pro" target="_blank" rel="noopener">Dossiers pro</a><a class="lk ecole" id="lk-ecole" target="_blank" rel="noopener">Mes cours</a></div>
+<details><summary>Définir les liens des boutons</summary><form id="f-links"><input type="url" name="pro" placeholder="Lien des dossiers pro (https://…)"><input type="url" name="ecole" placeholder="Lien des cours (https://…)"><button class="add">Enregistrer les liens</button></form></details>
+<form id="f-proj"><input type="text" name="name" placeholder="Nouveau projet" required><select name="type" aria-label="Type"><option value="pro">Pro</option><option value="ecole">Scolaire</option></select><input type="date" name="deadline" aria-label="Échéance"><button class="add">Ajouter le projet</button></form>
+<div id="projs"></div></section>
+</div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+var S={tasks:[],projects:[],events:[],xp:{}},ref=null,off=0,saveT=null,sv=false,again=false;
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var iso=function(d){return d.toLocaleDateString("sv-SE")};
+var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+var fmt=function(d){return d?new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"}):"Sans date"};
+var pj=function(id){return S.projects.find(function(p){return p.id===id})};
+function save(){
+  try{localStorage.setItem("cdc",JSON.stringify(S))}catch(e){}
+  if(!ref)return;clearTimeout(saveT);saveT=setTimeout(push,400);
+}
+function push(){
+  if(sv){again=true;return}
+  sv=true;
+  ref.set(JSON.parse(JSON.stringify(S))).catch(function(){toast('Enregistrement impossible')}).then(function(){sv=false;if(again){again=false;push()}});
+}
+function weekStart(){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return d}
+function taskRow(t,small){
+  var p=pj(t.project),late=t.due&&t.due<iso(new Date())&&!t.done;
+  return '<div class="it '+(p?p.type:"")+(t.done?" done":"")+'"><input type="checkbox" data-done="'+t.id+'" aria-label="Terminée"'+(t.done?" checked":"")+'><div class="t">'+esc(t.title)+(small?"":'<div class="m'+(late?" late":"")+'">'+(p?esc(p.name)+" · ":"")+fmt(t.due)+(t.skill?" · +"+(t.pts||10)+" "+skn(t.skill):"")+'</div>')+'</div><button class="x" data-del-task="'+t.id+'" aria-label="Supprimer">×</button></div>';
+}
+var SK=[['phys','Physique'],['ment','Mental'],['ecole','École'],['crea','Création'],['intel','Intelligence']];
+function skn(k){var r=SK.filter(function(x){return x[0]===k})[0];return r?r[1]:''}
+var tt=null;
+function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(tt);tt=setTimeout(function(){t.className=''},2400)}
+function radar(){
+  var xp=S.xp||{},mx=50,cx=140,cy=95,R=52;
+  SK.forEach(function(k){mx=Math.max(mx,Math.ceil((xp[k[0]]||0)/50)*50)});
+  var ang=function(i){return -Math.PI/2+i*2*Math.PI/5};
+  var pt=function(i,v,r){var a=ang(i),q=(r||R)*v;return (cx+q*Math.cos(a)).toFixed(1)+','+(cy+q*Math.sin(a)).toFixed(1)};
+  var s='';
+  [.25,.5,.75,1].forEach(function(g){s+='<polygon points="'+SK.map(function(k,i){return pt(i,g)}).join(' ')+'" fill="none" stroke="var(--line)"/>'});
+  SK.forEach(function(k,i){var p=pt(i,1).split(',');s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="var(--line)"/>'});
+  s+='<polygon points="'+SK.map(function(k,i){return pt(i,(xp[k[0]]||0)/mx)}).join(' ')+'" fill="var(--ok)" fill-opacity=".28" stroke="var(--ok)" stroke-width="2"/>';
+  SK.forEach(function(k,i){var p=pt(i,1,R+12).split(','),c=Math.cos(ang(i));s+='<text x="'+p[0]+'" y="'+(+p[1]+3)+'" text-anchor="'+(Math.abs(c)<.2?'middle':c>0?'start':'end')+'" font-size="10" fill="var(--muted)">'+k[1]+' Nv'+(Math.floor((xp[k[0]]||0)/50)+1)+'</text>'});
+  $('radar').innerHTML=s;
+  var tot=0;SK.forEach(function(k){tot+=xp[k[0]]||0});
+  var lv=Math.floor(tot/100)+1,cur=tot%100;
+  $('gauge').innerHTML='<div class="top"><strong>Niveau '+lv+'</strong><span class="m">'+cur+' / 100 XP · '+tot+' XP au total</span></div><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+cur+'" aria-label="Progression vers le niveau '+(lv+1)+'"><i style="width:'+cur+'%"></i></div>';
+}
+function render(){
+  var ws=weekStart(),td=iso(new Date()),days=[],h="";
+  for(var i=0;i<7;i++){var d=new Date(ws);d.setDate(ws.getDate()+i);days.push(d)}
+  $("date").textContent="Semaine du "+days[0].toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+" au "+days[6].toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+  days.forEach(function(d){
+    var k=iso(d),ev=S.events.filter(function(e){return e.date===k}).sort(function(a,b){return (a.time||"").localeCompare(b.time||"")}),ts=S.tasks.filter(function(t){return t.due===k});
+    h+='<div class="day'+(k===td?" today":"")+'"><h3>'+d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"})+'</h3>'
+    +ev.map(function(e){return '<div class="it ev"><div class="t">'+(e.time?'<b>'+esc(e.time)+'</b>':'')+esc(e.title)+'</div><button class="x" data-del-ev="'+e.id+'" aria-label="Supprimer">×</button></div>'}).join("")
+    +ts.map(function(t){return taskRow(t,true)}).join("")
+    +((ev.length||ts.length)?"":'<div class="empty">Rien de prévu</div>')+'</div>';
+  });
+  $("week").innerHTML=h;radar();
+  var late=S.tasks.filter(function(t){return !t.done&&t.due&&t.due<td}).length;
+  var list=S.tasks.slice().sort(function(a,b){return (a.done-b.done)||(a.due||"9").localeCompare(b.due||"9")});
+  $("tasks").innerHTML=(late?'<div class="m late" style="margin-bottom:8px">'+late+' tâche(s) en retard</div>':"")+(list.map(function(t){return taskRow(t,false)}).join("")||'<div class="empty">Aucune tâche. Ajoute la première ci-dessus.</div>');
+  $("projs").innerHTML=S.projects.map(function(p){
+    var ts=S.tasks.filter(function(t){return t.project===p.id}),d=ts.filter(function(t){return t.done}).length,pc=ts.length?Math.round(d/ts.length*100):0;
+    return '<div class="pj '+p.type+'"><div class="top"><strong>'+esc(p.name)+'</strong><button class="x" data-del-proj="'+p.id+'" aria-label="Supprimer">×</button></div><div class="m">'+(p.type==="pro"?"Pro":"Scolaire")+(p.deadline?" · échéance "+fmt(p.deadline):"")+" · "+d+"/"+ts.length+' tâches</div><div class="bar"><i style="width:'+pc+'%"></i></div></div>';
+  }).join("")||'<div class="empty">Aucun projet. Ajoute un projet pro ou scolaire.</div>';
+  var L=S.links||{},lf=$("f-links");
+  [["pro","lk-pro","Dossiers pro"],["ecole","lk-ecole","Mes cours"]].forEach(function(x){var a=$(x[1]),u=L[x[0]]||"";if(/^https:\/\//.test(u)){a.href=u;a.textContent=x[2]}else{a.removeAttribute("href");a.textContent=x[2]+" (lien à définir)"}lf[x[0]].value=u});
+  var cur=$("sel").value;
+  $("sel").innerHTML='<option value="">Sans projet</option>'+S.projects.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>'}).join("");
+  $("sel").value=cur;
+}
+document.addEventListener("submit",function(e){
+  e.preventDefault();var f=new FormData(e.target),id=e.target.id;
+  if(id==="f-task")S.tasks.push({id:uid(),title:f.get("title"),project:f.get("project"),due:f.get("due"),done:false,skill:f.get("skill"),pts:+f.get("pts")||10});
+  if(id==="f-proj")S.projects.push({id:uid(),name:f.get("name"),type:f.get("type"),deadline:f.get("deadline")});
+  if(id==="f-ev")S.events.push({id:uid(),title:f.get("title"),date:f.get("date"),time:f.get("time")});
+  if(id==="f-links"){var ok=function(u){return /^https:\/\//.test(u)?u:""};S.links={pro:ok(f.get("pro")),ecole:ok(f.get("ecole"))}}else{e.target.reset();if(id==="f-ev")e.target.date.value=iso(new Date())}
+  save();render();
+});
+document.addEventListener("click",function(e){
+  var d=e.target.dataset;if(!d)return;
+  if(d.delTask)S.tasks=S.tasks.filter(function(t){return t.id!==d.delTask});
+  else if(d.delEv)S.events=S.events.filter(function(t){return t.id!==d.delEv});
+  else if(d.delProj){S.projects=S.projects.filter(function(t){return t.id!==d.delProj});S.tasks.forEach(function(t){if(t.project===d.delProj)t.project=""})}
+  else return;
+  save();render();
+});
+document.addEventListener("change",function(e){
+  var id=e.target.dataset&&e.target.dataset.done;if(!id)return;
+  var t=S.tasks.find(function(x){return x.id===id});if(t){t.done=e.target.checked;if(t.done&&t.skill&&!t.gave){var p=t.pts||10;S.xp=S.xp||{};var o=S.xp[t.skill]||0;S.xp[t.skill]=o+p;t.gave=true;toast(Math.floor((o+p)/50)>Math.floor(o/50)?'Niveau '+(Math.floor((o+p)/50)+1)+' · '+skn(t.skill):'+'+p+' XP · '+skn(t.skill))}save();render()}
+});
+$("prev").onclick=function(){off--;render()};$("next").onclick=function(){off++;render()};$("now").onclick=function(){off=0;render()};
+$("f-ev").date.value=iso(new Date());
+var CFG={url:'https://oiaylfsjhuyqietufllw.supabase.co/rest/v1/',anon:'sb_publishable_OsR4uPZXQ6QS910vZpCviA_wRAigGG-'};
+var WALL=/^#fond=/.test(location.hash),KEY='';
+try{KEY=WALL?location.hash.slice(6):(localStorage.getItem('cdc_k')||'')}catch(e){}
+function rpc(fn,body){
+  return fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':CFG.anon,'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+}
+function pull(first){
+  return rpc('get_etat',{k:KEY}).then(function(d){
+    if(d===null){toast('Clé invalide');if(!WALL)try{localStorage.removeItem('cdc_k')}catch(e){}return}
+    if(d&&(d.tasks||d.projects||d.events)){if(!sv&&!again){S=Object.assign({tasks:[],projects:[],events:[],xp:{}},d);render()}}
+    else if(first&&!WALL&&(S.tasks.length||S.projects.length||S.events.length)){push()}
+  }).catch(function(){toast('Synchronisation impossible')});
+}
+(function(){
+  if(WALL)document.body.className='wall';
+  if(!WALL){var l;try{l=JSON.parse(localStorage.getItem('cdc'))}catch(e){}if(l)S=Object.assign(S,l)}
+  render();
+  if(!KEY&&!WALL){KEY=(window.prompt('Colle ta clé d’écriture (affichée par Supabase) :')||'').trim();try{localStorage.setItem('cdc_k',KEY)}catch(e){}}
+  if(!KEY)return;
+  if(!WALL)ref={set:function(d){return rpc('set_etat',{k:KEY,d:d}).then(function(ok){if(ok!==true)throw new Error('refus')})}};
+  pull(true);
+  if(WALL)setInterval(function(){pull()},60000);
+  else document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
+})();
+</script>
+</body>
+</html>
